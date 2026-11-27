@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gla-cmfa"
+version = "1.0.0"
+description = "Node placement under Q-coverage and Q-connectivity constraints in wireless sensor networks"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.24", "matplotlib>=3.7", "ortools>=9.7", "shapely>=2.0"]
+
+[project.scripts]
+gla-cmfa = "gla_cmfa.cli:main"
+
+[tool.setuptools]
+packages = ["gla_cmfa"]

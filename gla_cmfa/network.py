@@ -1,13 +1,38 @@
+"""Two-phase network construction: sensor placement, then relay placement."""
 import copy
 import random
-import secrets
+from typing import List
+
 from shapely.geometry import Polygon
-from entities import Sensor, Relay, Target
-from utils import *
+
+from gla_cmfa.entities import Relay, Sensor
+from gla_cmfa.geometry import (
+    check_q_connect, deg, delete, distance, find_vertex, get_random_point_between_2_points,
+    get_random_point_in_polygon, get_random_point_inside_circle, get_unused_node,
+    place_relay_nodes_between_2_points, place_relay_nodes_between_2_targets,
+    place_relay_nodes_between_sets, solve,
+)
 
 
 class Net:
+    """A sensor network for a set of targets.
+
+    Phase 1 (``build_disk_set``, ``cut_disk_set``, ``place_sensor``) places the
+    minimum number of sensors satisfying every target's Q-coverage. Phase 2
+    (``create_cluster`` ... ``place_relay_nodes_between_centers``) adds relay
+    nodes so every cluster has Q vertex-disjoint paths to the base station.
+    """
+
     def __init__(self, targets, r, r_c, r_cl, q, Base):
+        """
+        Args:
+            targets: list of :class:`Target`.
+            r: sensing radius.
+            r_c: communication radius.
+            r_cl: cluster radius (must be >= ``2 * r``).
+            q: coverage requirement of each target.
+            Base: base station (point with ``x``/``y``).
+        """
         self.targets = targets
         self.n = len(targets)
         self.disk_set = []  # potential points
@@ -112,7 +137,7 @@ class Net:
         self.targets.sort(key=key,
                           reverse=True)  
         self.q = [t.q for t in self.targets]
-        # intialize the node set in each target disk
+        # initialize the node set in each target disk
         self.nodes_for_each_target = [[] for i in range(self.n)]
         for i in range(self.n):
             for j in range(self.LP_res):
@@ -158,7 +183,7 @@ class Net:
         # create the vertex list (the centers of clusters) with k elements
         tList_ext = self.targets.copy()
         tList_ext.append(self.Base)
-        self.q_ext = [len(self.nodes_for_each_target[i]) for i in self.centers]  # wrong q_ext?
+        self.q_ext = [len(self.nodes_for_each_target[i]) for i in self.centers]
         max_q = max(self.q_ext)
         self.q_ext.append(max_q)
         self.centers_ext = self.centers.copy()
@@ -230,7 +255,7 @@ class Net:
                     if next_vertex_mat[v][u] == 1:
                         node2 = get_unused_node(check_used_node[v], self.nodes_for_each_target, self.centers[v])
                     else:
-                        node2 = secrets.choice(self.nodes_for_each_target[self.centers[v]])
+                        node2 = random.choice(self.nodes_for_each_target[self.centers[v]])
                     if distance(node1, node2) > self.r_c:
                         place_relay_nodes_between_2_points(node1, node2, self.r_c, self.relay_nodes)
                     adj_mat[u][v] = 1
