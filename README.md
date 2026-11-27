@@ -71,22 +71,18 @@ gla_cmfa/
 examples/             sample output
 ```
 
-## Known issues
-
-Behaviours preserved from the original implementation:
-
-- `get_random_point_inside_circle` uses one random number for both radius and angle, so points are not uniform in the disk and lie on a spiral.
-- `Net.create_cluster` pads cluster centres with repeated references to a single `Relay` object when a centre disk has too few sensors.
-- Randomised steps (sensor positions, relay anchors) mean results differ between runs unless `--seed` is set.
-
 ## Citation
 
+If you use this code, please cite:
+
 ```bibtex
-@article{glacmfa2023,
+@article{nguyen2023node,
   title   = {Node placement optimization under Q-Coverage and Q-Connectivity constraints in wireless sensor networks},
+  author  = {Nguyen, Thi Hanh and Huynh, Thi Thanh Binh and Vu, Quang Truong and Nguyen, Phuc Tan and Huynh, Cong Phap},
   journal = {Journal of Network and Computer Applications},
-  year    = {2023}
+  volume  = {212},
+  pages   = {103578},
+  year    = {2023},
+  doi     = {10.1016/j.jnca.2022.103578}
 }
 ```
-
-Please replace this placeholder with the final bibliographic details from the publisher.
